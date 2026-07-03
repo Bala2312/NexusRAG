@@ -21,12 +21,19 @@ def display_source_citations(sources):
     if sources:
         with st.expander("Verified Source Citations"):
             for idx, doc in enumerate(sources):
-                # Extract filename if available in the metadata path
                 raw_path = doc.metadata.get('source', 'Unknown Document')
-                filename = os.path.basename(raw_path)
                 
-                st.markdown(f"**Source Document {idx + 1}:** `{filename}`")
+                # Check if it's a website URL
+                if raw_path.startswith("http://") or raw_path.startswith("https://"):
+                    st.markdown(f"**Source {idx + 1} (Web):** [{raw_path}]({raw_path})")
+                else:
+                    # It's a local file path, extract just the filename
+                    filename = os.path.basename(raw_path)
+                    st.markdown(f"**Source Document {idx + 1}:** `{filename}`")
+                
+                # Display the extracted text content snippet
                 st.caption(f"\"{doc.page_content.strip()}\"")
+                
                 if idx < len(sources) - 1:
                     st.markdown("---")
 
@@ -70,14 +77,14 @@ if "ui_messages" not in st.session_state:
         {"role": "assistant", "content": "Hello! I have loaded your knowledge base. Ask away, or upload a new file!"}
     ]
 
-#lazy-load or rebuild the RAG pipeline inside session state
+#lazy-load and rebuild the RAG pipeline inside session state
 if "rag_pipeline" not in st.session_state:
     retriever = create_retriever(TOP_K)
     st.session_state.rag_pipeline = RAGPipeline(retriever)
 
 rag = st.session_state.rag_pipeline
 
-# Render historical interface items on-screen
+# render historical interface items on-screen
 for message in st.session_state.ui_messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
@@ -100,7 +107,7 @@ if user_query := st.chat_input("Ask a question about your documents..."):
                 st.markdown(answer)
                 display_source_citations(sources)
                 
-                # Save data package into the historical state structure
+                # Save datpackage into the historical state structure
                 st.session_state.ui_messages.append({
                     "role": "assistant", 
                     "content": answer,

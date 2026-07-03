@@ -14,3 +14,4 @@ langchain-classic
 langchain-openai
 typesense
 rank_bm25
+tavily-python
