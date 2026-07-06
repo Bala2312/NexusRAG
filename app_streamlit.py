@@ -12,7 +12,7 @@ from chatbot.vectorstore import index_file_to_typesense
 
 
 
-st.set_page_config(page_title="DocuMind RAG Chatbot", layout="wide")
+st.set_page_config(page_title="NEXUS RAG Chatbot", layout="wide")
 
 st.title("Conversational RAG Chatbot")
 st.caption("Upload documents in the sidebar and chat with them in real-time.")
@@ -41,32 +41,32 @@ def display_source_citations(sources):
 with st.sidebar:
     st.header("Document Management")
     st.write("Add new files to your vector knowledge base.")
-    uploaded_file = st.file_uploader(
+    uploaded_files = st.file_uploader(
         "Choose a file", 
         type=["txt", "pdf", "docx"], 
-        accept_multiple_files=False
+        accept_multiple_files=True
     )
     
-    if uploaded_file is not None:
+    if uploaded_files:
         if st.button("Process & Index Document", use_container_width=True):
-            file_name = uploaded_file.name
-            file_extension = os.path.splitext(file_name)[1].lower()
+            for uploaded_file in uploaded_files:
+                file_name = uploaded_file.name
+                file_extension = os.path.splitext(file_name)[1].lower()
             
-            with st.spinner(f"Splitting and indexing '{file_name}'..."):
-                try:
-                    with tempfile.NamedTemporaryFile(delete=False, suffix=file_extension) as temp_file:
-                        temp_file.write(uploaded_file.getvalue())
-                        temp_file_path = temp_file.name
-                    index_file_to_typesense(temp_file_path)
-                    os.remove(temp_file_path)
+                with st.spinner(f"Splitting and indexing '{file_name}'..."):
+                    try:
+                        with tempfile.NamedTemporaryFile(delete=False, suffix=file_extension) as temp_file:
+                            temp_file.write(uploaded_file.getvalue())
+                            temp_file_path = temp_file.name
+                        index_file_to_typesense(temp_file_path, real_filename=file_name)
+                        os.remove(temp_file_path)
+                    except Exception as e:
+                        st.error(f"Filed to process '{file_name}' : {e}")
                     
                     # Clear out old pipeline states so it initializes with the newly added chunks
-                    if "rag_pipeline" in st.session_state:
-                        del st.session_state["rag_pipeline"]
-                    
-                    st.success(f"Successfully added '{file_name}' to knowledge base!")
-                except Exception as e:
-                    st.error(f"Failed to process file: {e}")
+            if "rag_pipeline" in st.session_state:
+                    del st.session_state["rag_pipeline"]
+            st.rerun()
 
 #   new and unique session key or ids
 if "session_id" not in st.session_state:
@@ -79,7 +79,8 @@ if "ui_messages" not in st.session_state:
 
 #lazy-load and rebuild the RAG pipeline inside session state
 if "rag_pipeline" not in st.session_state:
-    retriever = create_retriever(TOP_K)
+    retriever,latency = create_retriever(TOP_K)
+    print(f"Retriever initialization latency: {latency:.4f} seconds")
     st.session_state.rag_pipeline = RAGPipeline(retriever)
 
 rag = st.session_state.rag_pipeline
@@ -101,9 +102,13 @@ if user_query := st.chat_input("Ask a question about your documents..."):
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
             try:
+    
+                rag = st.session_state.rag_pipeline
+
                 result = rag.ask(user_query, session_id=st.session_state.session_id)
                 answer = result["answer"]
                 sources = result["sources"]
+
                 st.markdown(answer)
                 display_source_citations(sources)
                 

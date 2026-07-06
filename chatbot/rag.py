@@ -3,13 +3,15 @@ from langchain_classic.chains import create_history_aware_retriever, create_retr
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_core.runnables.history import RunnableWithMessageHistory
 
+from chatbot.retriever import create_retriever
 from chatbot.config import GROQ_API_KEY, MODEL_NAME,TEMPERATURE
 from chatbot.prompts import contextualize_q_prompt, qa_prompt
 from chatbot.memory import get_session_history
+from chatbot.config import TOP_K
 
 class RAGPipeline:
     def __init__(self, retriever):
-        self.retriever = retriever
+        self.retriever, self.latency = create_retriever(top_k=TOP_K)
         
         self.llm = ChatGroq(
             api_key=GROQ_API_KEY,
