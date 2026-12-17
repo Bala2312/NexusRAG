@@ -3,7 +3,7 @@ from chatbot.rag import RAGPipeline
 from chatbot.config import TOP_K
 
 print("Creating retriever...")
-retriever = create_retriever(TOP_K)
+retriever, _latency = create_retriever(TOP_K)
 print("Retriever ready!")
 
 rag = RAGPipeline(retriever)
@@ -18,7 +18,7 @@ while True:
         break
         
     # Pass the session_id to maintain memory
-    answer = rag.ask(question, session_id=session_id)
+    result = rag.ask(question, session_id=session_id)
     
     print("\nAnswer:\n")
-    print(answer)
+    print(result["answer"])
