@@ -7,7 +7,9 @@ load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
 
-MODEL_NAME = "llama-3.3-70b-versatile"
+# llama-3.3-70b-versatile was retired by Groq on 2026-08-16; Groq lists openai/gpt-oss-120b as its replacement.
+# Override with the GROQ_MODEL env var if needed.
+MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 TYPESENSE_CONFIG = {
     "host": os.getenv("TYPESENSE_HOST"),
