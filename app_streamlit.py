@@ -61,7 +61,7 @@ with st.sidebar:
                         index_file_to_typesense(temp_file_path, real_filename=file_name)
                         os.remove(temp_file_path)
                     except Exception as e:
-                        st.error(f"Filed to process '{file_name}' : {e}")
+                        st.error(f"Failed to process '{file_name}' : {e}")
                     
                     # Clear out old pipeline states so it initializes with the newly added chunks
             if "rag_pipeline" in st.session_state:

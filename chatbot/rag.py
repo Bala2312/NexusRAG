@@ -11,7 +11,8 @@ from chatbot.config import TOP_K
 
 class RAGPipeline:
     def __init__(self, retriever):
-        self.retriever, self.latency = create_retriever(top_k=TOP_K)
+        # Use the retriever that was passed in instead of building a second one
+        self.retriever = retriever
         
         self.llm = ChatGroq(
             api_key=GROQ_API_KEY,

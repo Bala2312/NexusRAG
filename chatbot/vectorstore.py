@@ -35,7 +35,7 @@ def get_local_retriever(top_k: int = None, source_filter : str = None):
     search_kwargs = {"k": top_k} if top_k else {}
 
     if source_filter:
-        search_kwargs["filter_by"] = f"metadata.source:={source_filter}"
+        search_kwargs["filter"] = f"metadata.source:={source_filter}"
 
     return vectorstore.as_retriever(search_kwargs=search_kwargs)
 

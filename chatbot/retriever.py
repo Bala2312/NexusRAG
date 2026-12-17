@@ -10,7 +10,8 @@ from langchain_community.retrievers import TavilySearchAPIRetriever
 from chatbot.config import TOP_K, TAVILY_API_KEY
 from chatbot.vectorstore import get_local_retriever
 
-os.environ["TAVILY_API_KEY"] = TAVILY_API_KEY
+if TAVILY_API_KEY:
+    os.environ["TAVILY_API_KEY"] = TAVILY_API_KEY
 TAVILY_MAX_QUERY_LENGTH = 380
 
 
