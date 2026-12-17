@@ -9,13 +9,15 @@ import uuid
 import tempfile
 import os
 from chatbot.vectorstore import index_file_to_typesense
+from ui.theme import inject_theme, render_hero, section_label
 
 
 
-st.set_page_config(page_title="NEXUS RAG Chatbot", layout="wide")
+st.set_page_config(page_title="NEXUS RAG Chatbot", page_icon="🧠", layout="wide")
 
-st.title("Conversational RAG Chatbot")
-st.caption("Upload documents in the sidebar and chat with them in real-time.")
+inject_theme()
+render_hero()
+section_label("Conversation")
 
 def display_source_citations(sources):
     if sources:
@@ -39,7 +41,7 @@ def display_source_citations(sources):
 
 # sidebar for doc upload 
 with st.sidebar:
-    st.header("Document Management")
+    st.header("Knowledge Base")
     st.write("Add new files to your vector knowledge base.")
     uploaded_files = st.file_uploader(
         "Choose a file", 
