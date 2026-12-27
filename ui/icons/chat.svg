@@ -1,1 +1,5 @@
-<svg class="lucide lucide-message-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> </svg> 
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="chat icon">
+<path id="Vector" d="M14.1667 8.14583C14.1667 9.5548 13.607 10.9061 12.6107 11.9023C11.6144 12.8986 10.2631 13.4583 8.85417 13.4583H3.54167L4.675 11.1917C4.14754 10.5175 3.79079 9.72586 3.63513 8.88415C3.47947 8.04243 3.52951 7.17557 3.78098 6.35735C4.03246 5.53914 4.47792 4.7938 5.07946 4.18481C5.68099 3.57581 6.42077 3.12119 7.23582 2.85964C8.05087 2.5981 8.91706 2.53737 9.76063 2.68264C10.6042 2.82791 11.4002 3.17487 12.0808 3.69398C12.7614 4.21309 13.3065 4.88898 13.6697 5.6641C14.0329 6.43923 14.2034 7.29063 14.1667 8.14583Z" stroke-width="1.16875" stroke-linecap="round" stroke-linejoin="round" stroke="#9293A6"/>
+</g>
+</svg>

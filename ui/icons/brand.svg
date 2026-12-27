@@ -1,1 +1,6 @@
-<svg class="lucide lucide-orbit" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /> <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /> <circle cx="12" cy="12" r="3" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" /> </svg> 
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="brand icon">
+<path id="Vector" d="M13.75 11C13.75 12.5188 12.5188 13.75 11 13.75C9.48122 13.75 8.25 12.5188 8.25 11C8.25 9.48122 9.48122 8.25 11 8.25C12.5188 8.25 13.75 9.48122 13.75 11Z" stroke-width="1.5125" stroke-linecap="round" stroke-linejoin="round" stroke="#83E2FF"/>
+<path id="Vector_2" d="M17.8122 4.8663C19.5059 6.74743 17.8291 11.0185 14.0668 14.4061C10.3046 17.7936 5.88161 19.0148 4.18784 17.1337C2.49407 15.2526 4.1709 10.9815 7.93315 7.59392C11.6954 4.20637 16.1184 2.98518 17.8122 4.8663Z" stroke-width="1.5125" stroke-linecap="round" stroke-linejoin="round" stroke="#83E2FF"/>
+</g>
+</svg>

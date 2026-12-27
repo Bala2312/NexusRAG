@@ -1,1 +1,6 @@
-<svg class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg> 
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="copy icon">
+<path id="Vector" d="M6.25 5H11.25C11.9404 5 12.5 5.55964 12.5 6.25V11.25C12.5 11.9404 11.9404 12.5 11.25 12.5H6.25C5.55964 12.5 5 11.9404 5 11.25V6.25C5 5.55964 5.55964 5 6.25 5Z" stroke-width="1.03125" stroke-linecap="round" stroke-linejoin="round" stroke="#9394A8"/>
+<path id="Vector_2" d="M10 3.125V2.5H2.5V10H3.125" stroke-width="1.03125" stroke-linecap="round" stroke-linejoin="round" stroke="#9394A8"/>
+</g>
+</svg>

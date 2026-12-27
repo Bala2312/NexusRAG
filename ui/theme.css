@@ -75,6 +75,7 @@ header[data-testid="stHeader"] * { pointer-events: auto; }
 .px-example { display: flex; align-items: center; gap: 13px; font-size: 13px; line-height: 20px; color: #f6f5f9; }
 .px-example em { flex: none; padding: 5px 8px; border-radius: 6px; background: #2b1727; font: 500 10px/14px var(--mono); letter-spacing: .9px; color: #ff93c8; }
 .st-key-run_example button { min-height: 0; padding: 6px 10px; border: 0; border-radius: 7px; background: var(--rose); color: #0a0a0a; white-space: pre; }
+body .st-key-run_example button :is(div, span, p) { margin: 0; padding: 0; line-height: 17px; }
 .st-key-run_example button p { font-size: 12px; font-weight: 600; line-height: 17px; }
 body .st-key-run_example button > div { flex: none; width: auto; }
 body .st-key-run_example button::after { content: ''; width: 14px; height: 14px; margin-left: 5px; background: currentColor; mask: var(--icon-diagonal) center / contain no-repeat; }
