@@ -1,5 +1,7 @@
 import os
 import tempfile
+import threading
+import time
 import uuid
 from html import escape
 
@@ -7,8 +9,9 @@ import streamlit as st
 
 from chatbot.config import TOP_K
 from ui import APP_NAME
+from ui.live import LiveAnswer
 from ui.robot import render_robot
-from ui.sources import group_sources, render_chips, render_citations, summary
+from ui.sources import render_chips, render_citations, summary
 from ui.speech import cue, speak
 from ui.theme import icon, inject_theme
 
@@ -36,6 +39,7 @@ def open_chat(chat_id):
 def ask(question):
     chat = current_chat()
     chat["title"] = chat["title"] or question
+    chat.pop("live", None)  # left over only if the last answer was stopped
     chat["messages"].append({"role": "user", "content": question})
 
 
@@ -62,10 +66,25 @@ state.setdefault("upload_round", 0)
 
 # --- Backend -------------------------------------------------------------
 
+@st.cache_resource(show_spinner=False)
+def warm_up():
+    """Load the embedding model once per server, while the first visitor is still typing."""
+    def load():
+        from chatbot.embeddings import embeddings
+        import chatbot.rag  # noqa: F401
+
+        embeddings.embed_query("warm up")
+
+    thread = threading.Thread(target=load, daemon=True)
+    thread.start()
+    return thread
+
+
 def get_pipeline():
     """The RAG pipeline for the chosen sources, built on first use."""
     scope = (state.scope["docs"], state.scope["web"])
     if scope not in state.pipelines:
+        warm_up().join()
         # Imported here so the page shows before the embedding model loads
         from langchain_core.retrievers import BaseRetriever
         from chatbot.rag import RAGPipeline
@@ -263,24 +282,36 @@ def reply(chat):
             body = st.empty()
             body.html('<div class="px-wait"><i></i><i></i><i></i></div>')
             try:
-                result = get_pipeline().ask(chat["messages"][-1]["content"], session_id=chat["id"])
+                # Already there if the page was rerun while the answer was being written
+                if "live" not in chat:
+                    question = chat["messages"][-1]["content"]
+                    chat["live"] = LiveAnswer(get_pipeline().stream(question, session_id=chat["id"]))
             except Exception as e:
                 chat["messages"].append({"role": "assistant", "error": str(e)})
                 st.rerun()
-            sources = group_sources(result["sources"])
-            answer = {"role": "assistant", "content": result["answer"], "sources": sources}
-            # Saved before it is shown, so leaving mid-sentence doesn't lose it
-            chat["messages"].append(answer)
-            with head.container():
-                answer_header(summary(sources), len(sources))
-            cue(slot, "talking", turn, answer["content"])
-            body.write_stream(speak(answer["content"]))
+            live = chat["live"]
+            while live.sources is None and not live.done:
+                time.sleep(0.02)
+            if live.sources is not None:
+                with head.container():
+                    answer_header(summary(live.sources), len(live.sources))
+            while not live.text and not live.done:
+                time.sleep(0.02)
+            if not live.error:
+                cue(slot, "talking", turn)
+                body.write_stream(speak(live, lambda text: cue(slot, "talking", turn, text)))
+    if live.error:
+        chat["messages"].append({"role": "assistant", "error": live.error})
+    else:
+        chat["messages"].append({"role": "assistant", "content": live.text, "sources": live.sources or []})
+    del chat["live"]
     st.rerun()
 
 
 # --- Page ----------------------------------------------------------------
 
 inject_theme()
+warm_up()
 sent = composer()
 question = sent.text.strip() if sent and sent.text else ""
 files = sent.files if sent else []

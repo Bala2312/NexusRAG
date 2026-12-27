@@ -1,4 +1,4 @@
-"""Paces a finished answer so it appears the way someone would say it.
+"""Paces an answer so it appears the way someone would say it.
 
 The robot in ui/robot moves its mouth while words are arriving and closes it in
 the pauses, so this timing is what makes it look like it is talking.
@@ -9,9 +9,12 @@ from html import escape
 
 import streamlit as st
 
-WORD = 0.055
-PAUSE = 0.26
-LONGEST = 14.0  # seconds; long answers are sped up to fit
+# Seconds
+WORD = 0.04
+PAUSE = 0.22
+MAX_LAG = 1.5  # speeds up when more than this is waiting to be shown
+TICK = 0.03
+CUE_TIME = 0.2
 
 
 def _pause_after(word: str) -> float:
@@ -20,14 +23,42 @@ def _pause_after(word: str) -> float:
     return PAUSE / 2 if re.search(r"[,;]\s*$", word) else 0.0
 
 
-def speak(text: str):
-    """Yield the answer word by word, resting at punctuation."""
-    words = re.findall(r"\s*\S+\s*", text)
-    waits = [WORD + _pause_after(word) for word in words]
-    scale = min(1.0, LONGEST / (sum(waits) or 1))
-    for word, wait in zip(words, waits):
-        yield word
-        time.sleep(wait * scale)
+def speak(live, on_complete):
+    """Yield a LiveAnswer's words as they arrive, resting at punctuation.
+
+    Calls `on_complete` with the full text as soon as the model has finished it,
+    which is usually a little before the last words are shown.
+    """
+    shown = 0
+    completed = None
+    while True:
+        done = live.done  # read before the text, so that nothing written last is missed
+        if live.error:
+            return
+        if done and completed is None:
+            on_complete(live.text)
+            completed = time.monotonic()
+        words = re.findall(r"\s*\S+\s*", live.text[shown:])
+        if not done:
+            words = words[:-1]  # the last one may be half written
+        if not words:
+            if done:
+                break
+            time.sleep(TICK)
+            continue
+        waits = [WORD + _pause_after(word) for word in words]
+        scale = min(1.0, MAX_LAG / sum(waits))
+        piece, wait = "", 0.0
+        for word, pause in zip(words, waits):
+            piece += word
+            wait += pause * scale
+            if wait >= TICK:
+                break
+        shown += len(piece)
+        yield piece
+        time.sleep(wait)
+    # Leave the finished cue up long enough for the robot to read it
+    time.sleep(max(0.0, CUE_TIME - (time.monotonic() - completed)))
 
 
 def spoken(text: str) -> str:

@@ -58,3 +58,14 @@ class RAGPipeline:
             "answer": response.get("answer", ""),
             "sources": sources
         }
+
+    def stream(self, question: str, session_id: str = "default_session"):
+        """Same as ask(), in pieces: {"sources": [...]} once, then {"answer": text} as it is written."""
+        for chunk in self.conversational_rag_chain.stream(
+            {"input": question},
+            config={"configurable": {"session_id": session_id}}
+        ):
+            if "context" in chunk:
+                yield {"sources": chunk["context"]}
+            if chunk.get("answer"):
+                yield {"answer": chunk["answer"]}
