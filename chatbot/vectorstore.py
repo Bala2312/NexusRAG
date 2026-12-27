@@ -1,4 +1,5 @@
 
+import hashlib
 import os
 from langchain_community.document_loaders import TextLoader, PyPDFium2Loader, Docx2txtLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -78,10 +79,24 @@ def index_file_to_typesense(file_path: str, real_filename: str = None):
     docs = get_raw_docs(file_path, real_filename = real_filename)
     return index_docs_to_typesense(docs)
 
+def _chunk_ids(docs):
+    """Ids built from the file's text, so uploading a file again replaces its chunks.
+
+    The file name is left out on purpose: a renamed copy is still the same file,
+    and different files that share a name must not overwrite each other.
+    """
+    digest = hashlib.sha256()
+    for doc in docs:
+        text = doc.page_content.encode("utf-8", "surrogatepass")
+        digest.update(len(text).to_bytes(8, "big") + text)
+    return [f"{digest.hexdigest()}-{i}" for i in range(len(docs))]
+
 def index_docs_to_typesense(docs):
+    """Store the chunks of one file."""
     vectorstore = Typesense.from_documents(
         docs,
         embeddings,
+        ids=_chunk_ids(docs),
         typesense_client_params={
             "host": TYPESENSE_CONFIG["host"],
             "port": TYPESENSE_CONFIG["port"],
