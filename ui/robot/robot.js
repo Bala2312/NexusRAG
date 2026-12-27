@@ -247,9 +247,10 @@ class Robot {
     }
     if (cue && state !== 'error') this.cuedAt = now;
     this.keepInView(now - (this.cuedAt ?? -Infinity) < 900); // a moment longer, for the sources row
-    if (state === 'talking' && !this.spoke) {
+    // The words to say aloud come once the whole answer has been written
+    if (state === 'talking' && cue.dataset.say && !this.spoke) {
       this.spoke = true;
-      this.voice.say(cue.dataset.say || '');
+      this.voice.say(cue.dataset.say);
     }
 
     let mode = 'idle';

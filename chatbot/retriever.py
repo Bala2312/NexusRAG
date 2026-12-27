@@ -5,6 +5,7 @@ from typing import List
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.documents import Document
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
+from langchain_core.runnables.config import ContextThreadPoolExecutor
 from langchain_community.retrievers import TavilySearchAPIRetriever
 
 from chatbot.config import TOP_K, TAVILY_API_KEY
@@ -24,23 +25,21 @@ class HybridRetriever(BaseRetriever):
         self, query: str, *, run_manager: CallbackManagerForRetrieverRun
     ) -> List[Document]:
 
-        #
-        try:
-            local_docs = self.local_retriever.invoke(query)
-        except Exception as e:
-            print(f"[HybridRetriever] Local retrieval failed: {e}")
-            local_docs = []
-
-        
         safe_query = str(query).strip()[:TAVILY_MAX_QUERY_LENGTH]
-        try:
-            web_docs = self.web_retriever.invoke(safe_query)
-        except Exception as e:
-            print(f"[HybridRetriever] Web retrieval failed: {e}")
-            web_docs = []
 
-        
-        return local_docs + web_docs
+        # Both searches wait on the network, so run them side by side
+        with ContextThreadPoolExecutor(max_workers=2) as pool:
+            local = pool.submit(self._search, "Local", self.local_retriever, query)
+            web = pool.submit(self._search, "Web", self.web_retriever, safe_query)
+            return local.result() + web.result()
+
+    @staticmethod
+    def _search(name: str, retriever: BaseRetriever, query: str) -> List[Document]:
+        try:
+            return retriever.invoke(query)
+        except Exception as e:
+            print(f"[HybridRetriever] {name} retrieval failed: {e}")
+            return []
 
 
 def create_retriever(top_k: int = TOP_K, source_filter : str = None):
