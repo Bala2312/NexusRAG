@@ -7,6 +7,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HF_ENDPOINT=https://huggingface.co \
     HF_HOME=/app/.cache/huggingface
 
+# Render's small plans allow a fraction of one CPU, but PyTorch starts a thread per host core.
+# They use up the allowance waiting on each other, which makes each document search take many seconds.
+ENV OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1
+
 # Set working directory inside the container
 WORKDIR /app
 
