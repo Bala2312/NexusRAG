@@ -1,13 +1,23 @@
 [theme]
 base = "dark"
-primaryColor = "#FF2D95"
+primaryColor = "#007BA7"
 backgroundColor = "#0A0A0A"
-secondaryBackgroundColor = "#11161C"
-textColor = "#EAF6FB"
-font = "sans serif"
+secondaryBackgroundColor = "#17171D"
+textColor = "#F3F2F8"
+borderColor = "#282833"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap, sans-serif"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap, sans-serif"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap, monospace"
+
+[theme.sidebar]
+backgroundColor = "#0E0E12"
+
+[client]
+toolbarMode = "minimal"
 
 [server]
 headless = true
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
