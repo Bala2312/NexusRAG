@@ -13,7 +13,7 @@ def _read(name: str) -> str:
 
 
 _robot = st.components.v2.component(
-    "parallax_robot", html=_read("robot.html"), css=_read("robot.css"), js=_read("robot.js")
+    "nexus_robot", html=_read("robot.html"), css=_read("robot.css"), js=_read("robot.js")
 )
 
 

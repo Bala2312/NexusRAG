@@ -1,4 +1,4 @@
-// Streamlit component: the Parallax robot.
+// Streamlit component: the NEXUS robot.
 //
 // The robot is the Figma artwork cut into layers (scene, body, arms, head) so
 // the parts can move, with the eyes and mouth drawn live on the visor. It
@@ -53,12 +53,12 @@ class Voice {
     this.between = false;
     this.heard = '';
     this.run = 0;
-    try { this.on = Boolean(this.synth) && localStorage.getItem('parallax-voice') === 'on'; } catch { this.on = false; }
+    try { this.on = Boolean(this.synth) && localStorage.getItem('nexus-voice') === 'on'; } catch { this.on = false; }
     button.hidden = !this.synth;
     this.show();
     button.onclick = () => {
       this.on = !this.on;
-      try { localStorage.setItem('parallax-voice', this.on ? 'on' : 'off'); } catch { /* storage blocked */ }
+      try { localStorage.setItem('nexus-voice', this.on ? 'on' : 'off'); } catch { /* storage blocked */ }
       if (!this.on) this.stop();
       this.show();
     };
